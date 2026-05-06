@@ -1,0 +1,316 @@
+{
+  "info": {
+    "name": "Food App API - JWT Secured",
+    "description": "Complete API collection with JWT authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"john_owner\",\n  \"password\": \"mypassword123\",\n  \"role\": \"owner\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/api/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register User (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"jane_customer\",\n  \"password\": \"pass123\",\n  \"role\": \"customer\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/api/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"owner1\",\n  \"password\": \"pass123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"mahi_tyagi\",\n  \"password\": \"mahi123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurants",
+      "item": [
+        {
+          "name": "Get All Restaurants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT token from login"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/restaurants",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["restaurants"]
+            }
+          }
+        },
+        {
+          "name": "Create Restaurant (Owner Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "Owner JWT token"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Italian Bistro\",\n  \"location\": \"123 Main St\",\n  \"cuisine\": \"Italian\",\n  \"rating\": 4.5\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/restaurants?ownerId=1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["restaurants"],
+              "query": [
+                {
+                  "key": "ownerId",
+                  "value": "1",
+                  "description": "Owner user ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Menu Items",
+      "item": [
+        {
+          "name": "Get Restaurant Menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/restaurants/1/menu-items",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["restaurants", "1", "menu-items"]
+            }
+          }
+        },
+        {
+          "name": "Add Menu Item (Owner Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Margherita Pizza\",\n  \"itemPrice\": 12.99,\n  \"itemDescription\": \"Fresh mozzarella and basil\",\n  \"special\": true\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/restaurants/1/menu-items",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["restaurants", "1", "menu-items"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get Orders (Owner's Restaurant)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/orders?restaurantId=1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["orders"],
+              "query": [
+                {
+                  "key": "restaurantId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order (Customer Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "Customer JWT token"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderNumber\": \"ORD001\",\n  \"orderAmount\": 25.50,\n  \"orderStatus\": \"PLACED\",\n  \"customer\": {\n    \"id\": 1\n  },\n  \"restaurant\": {\n    \"id\": 1\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/orders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["orders"]
+            }
+          }
+        },
+        {
+          "name": "Update Order Status (Owner Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderStatus\": \"PREPARING\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8086/orders/1?status=PREPARING",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["orders", "1"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": "YOUR_JWT_TOKEN_HERE",
+      "type": "string"
+    }
+  ]
+}
+
