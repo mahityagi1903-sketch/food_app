@@ -12,6 +12,28 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
+// ─── 401 Response Interceptor ─────────────────────────────────────────────────
+// If backend returns 401 (token expired/invalid), clear storage and redirect to login
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      // Don't redirect if we're already on the login page or if it's the login API call
+      const isLoginPage = window.location.pathname === "/";
+      const isLoginRequest = error.config?.url?.includes("/api/auth/login");
+      if (!isLoginPage && !isLoginRequest) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("ownerId");
+        localStorage.removeItem("customerId");
+        localStorage.removeItem("userName");
+        window.location.href = "/";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 function normalizeMenuItem(raw) {
   if (!raw || typeof raw !== "object") return raw;
 

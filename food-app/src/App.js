@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import OwnerHome from "./pages/OwnerHome";
 import CustomerHome from "./pages/CustomerHome";
 import AddRestaurant from "./pages/AddRestaurant";
@@ -37,8 +38,9 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
-          {/* Login */}
+          {/* Login & Register */}
           <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
           {/* Owner routes — with OwnerNavbar */}
           <Route element={<OwnerLayout />}>

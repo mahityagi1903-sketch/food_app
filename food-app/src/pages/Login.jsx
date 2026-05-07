@@ -27,23 +27,34 @@ export default function Login() {
       form
       );
 
-      console.log("Login response:", res.data); // Debug: see what backend returns
+      // Backend LoginResponse DTO: { token, name, role, userId }
+      const { token, name, role, userId } = res.data;
 
-      const { token, role, userId, name } = res.data;
+      if (!token) {
+        setError("Login failed: No token received from server.");
+        toast.error("Login failed: No token received from server.");
+        return;
+      }
+
+      if (!userId) {
+        setError("Login failed: No user ID received from server.");
+        toast.error("Login failed: No user ID received from server.");
+        return;
+      }
 
       // Save JWT token and user info to localStorage
-      if (token) localStorage.setItem("token", token);
-      if (userId) localStorage.setItem("userId", userId);
+      localStorage.setItem("token", token);
+      localStorage.setItem("userId", String(userId));
       if (name) localStorage.setItem("userName", name);
 
     if (role === "owner" || role === "ROLE_OWNER") {
-      localStorage.setItem("ownerId", userId);
+      localStorage.setItem("ownerId", String(userId));
       localStorage.removeItem("customerId");
       console.log("Saved ownerId to localStorage:", userId);
       toast.success('Login successful!');
       navigate("/owner");
     } else if (role === "customer" || role === "ROLE_CUSTOMER") {
-      localStorage.setItem("customerId", userId);
+      localStorage.setItem("customerId", String(userId));
       localStorage.removeItem("ownerId");
       console.log("Saved customerId to localStorage:", userId);
       toast.success('Login successful!');
@@ -107,9 +118,17 @@ export default function Login() {
         <div className="mt-3 p-2 bg-light rounded border">
           <small className="text-muted">
             <strong>Demo credentials:</strong><br />
-            🔑 Username: <code>owner</code> → Owner Dashboard<br />
-            🔑 Any other username → Customer Home
+            👤 <code>owner</code> → Owner Panel<br />
+            🛒 <code>customer</code> → Customer View<br />
           </small>
+          <div className="mt-3 text-center">
+            <span
+              style={{ color: "#0d6efd", cursor: "pointer", textDecoration: "underline" }}
+              onClick={() => navigate("/register")}
+            >
+              New user? Register here
+            </span>
+          </div>
         </div>
       </div>
     </div>

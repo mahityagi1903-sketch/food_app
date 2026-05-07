@@ -2,10 +2,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { getRestaurants, getOrders, updateOrderStatus } from "../services/storage";
 
+
 const STATUS_COLOR = {
-  Placed: "warning",
-  Preparing: "info",
-  Delivered: "success",
+  PENDING: "warning",
+  PREPARING: "info",
+  READY: "info",
+  DELIVERED: "success"
+};
+
+const STATUS_LABEL = {
+  PENDING: "⏳ Pending",
+  PREPARING: "👨‍🍳 Preparing",
+  READY: "🍽️ Ready",
+  DELIVERED: "✅ Delivered"
 };
 
 function mapOrders(data) {
@@ -149,7 +158,7 @@ export default function OwnerOrders() {
                 {/* Items column removed */}
                 <td>
                   <span className={`badge bg-${STATUS_COLOR[o.status] || "secondary"}`}>
-                    {o.status}
+                    {STATUS_LABEL[o.status] || o.status}
                   </span>
                 </td>
                 <td>
@@ -161,7 +170,7 @@ export default function OwnerOrders() {
                     <option value="PENDING">Pending</option>
                     <option value="PREPARING">Preparing</option>
                     <option value="READY">Ready</option>
-                    <option value="COMPLETED">Completed</option>
+                    <option value="DELIVERED">Delivered</option>
                   </select>
                 </td>
               </tr>

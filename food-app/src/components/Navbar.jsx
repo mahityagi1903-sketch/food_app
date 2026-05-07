@@ -28,12 +28,12 @@ export default function Navbar() {
       {/* Right Side */}
       <div className="ms-auto d-flex align-items-center gap-3">
 
-        {/* Orders link */}
-        <span
-          style={{ cursor: "pointer", color: "white" }}
-          onClick={() => navigate("/order")}
-        >
-          📦 Orders
+        <span style={{ cursor: "pointer", color: "white", fontSize: "14px" }} onClick={() => navigate("/order")}>
+          📦 My Orders
+        </span>
+
+        <span style={{ cursor: "pointer", color: "white", fontSize: "14px" }} onClick={() => navigate("/history")}>
+          📋 History
         </span>
 
         {/* Cart Icon with badge */}
@@ -55,6 +55,21 @@ export default function Navbar() {
             </span>
           )}
         </div>
+
+        {/* Logout Button */}
+        <span
+          className="nav-link text-danger"
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("userId");
+            localStorage.removeItem("customerId");
+            localStorage.removeItem("userName");
+            navigate("/");
+          }}
+        >
+          🚪 Logout
+        </span>
 
       </div>
     </nav>

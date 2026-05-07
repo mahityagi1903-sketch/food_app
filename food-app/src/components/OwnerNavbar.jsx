@@ -31,9 +31,9 @@ export default function OwnerNavbar() {
           onClick={() => {
             // Clear all JWT and user data on logout
             localStorage.removeItem("token");
+            localStorage.removeItem("userId");
             localStorage.removeItem("ownerId");
             localStorage.removeItem("customerId");
-            localStorage.removeItem("userId");
             localStorage.removeItem("userName");
             navigate("/");
           }}

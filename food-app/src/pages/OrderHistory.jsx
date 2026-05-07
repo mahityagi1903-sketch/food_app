@@ -1,12 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getOrders } from "../services/storage";
+
+const STATUS_COLOR = {
+  CREATED: "secondary",
+  PENDING: "warning",
+  READY: "info",
+  DELIVERED: "success"
+};
+
+const STATUS_LABEL = {
+  CREATED: "🆕 Pending",
+  PENDING: "⏳ Pending",
+  READY: "🍽️ Ready",
+  DELIVERED: "✅ Delivered"
+};
 
 export default function OrderHistory() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("ALL");
 
   useEffect(() => {
     const loadOrders = async () => {
@@ -16,36 +31,30 @@ export default function OrderHistory() {
         const customerIdStr = localStorage.getItem("customerId");
         if (!customerIdStr) {
           setError("Please log in to view your order history.");
-          setOrders([]);
           setIsLoading(false);
           return;
         }
-        const customerId = Number(customerIdStr);
-        const data = await getOrders({ customerId });
+        const data = await getOrders({ customerId: Number(customerIdStr) });
         setOrders(Array.isArray(data) ? [...data].reverse() : []);
-      } catch (loadError) {
-        setError(loadError.response?.data?.message || "Failed to load order history.");
+      } catch (e) {
+        setError(e.response?.data?.message || "Failed to load order history.");
         setOrders([]);
       } finally {
         setIsLoading(false);
       }
     };
-
     loadOrders();
   }, []);
 
-  const normalizedOrders = useMemo(
-    () =>
-      orders.map((order) => ({
-        ...order,
-        items: Array.isArray(order.items) ? order.items : [],
-        totalDisplay: order.orderAmount ?? 0,
-        dateDisplay: order.orderDate ?? "",
-        statusDisplay: order.orderStatus ?? "",
-        orderNumberDisplay: order.orderNumber ?? order.id ?? "",
-      })),
-    [orders]
-  );
+  const filtered = orders.filter((o) => {
+    let status = (o.orderStatus ?? o.status ?? "CREATED").toUpperCase();
+    // Treat COMPLETED as DELIVERED for filtering
+    if (status === "COMPLETED") status = "DELIVERED";
+    if (filter === "ALL") return true;
+    if (filter === "ACTIVE") return status !== "DELIVERED";
+    if (filter === "DELIVERED") return status === "DELIVERED";
+    return true;
+  });
 
   return (
     <div className="container mt-4">
@@ -54,38 +63,83 @@ export default function OrderHistory() {
         <button className="btn btn-outline-secondary btn-sm" onClick={() => navigate("/customer")}>← Home</button>
       </div>
 
+      {/* Filter tabs */}
+      <div className="btn-group mb-4" role="group">
+        {["ALL", "ACTIVE", "DELIVERED"].map((f) => (
+          <button
+            key={f}
+            className={`btn btn-sm ${filter === f ? "btn-dark" : "btn-outline-dark"}`}
+            onClick={() => setFilter(f)}
+          >
+            {f === "ALL" ? "All Orders" : f === "ACTIVE" ? "🔄 Active" : "✅ Delivered"}
+          </button>
+        ))}
+      </div>
+
       {error && <div className="alert alert-danger">{error}</div>}
 
       {isLoading ? (
-        <div className="alert alert-secondary">Loading order history...</div>
-      ) : normalizedOrders.length === 0 ? (
+        <div className="text-center py-5"><div className="spinner-border text-primary" /></div>
+      ) : filtered.length === 0 ? (
         <div className="text-center mt-5">
-          <p className="text-muted fs-5">No past orders.</p>
+          <p className="display-6">📭</p>
+          <p className="text-muted fs-5">No orders found.</p>
           <button className="btn btn-primary" onClick={() => navigate("/customer")}>Order Now</button>
         </div>
       ) : (
-        normalizedOrders.map((order) => (
-          <div key={order.id} className="card mb-3 shadow-sm">
-            <div className="card-header d-flex justify-content-between">
-              <span>🧾 Order #{order.id.toString().slice(-5)}</span>
-              <span className={`badge bg-${order.status === "Delivered" ? "success" : "warning"}`}>{order.status}</span>
-            </div>
-            <div className="card-body">
-              <ul className="list-unstyled mb-2">
-                {order.items.map((item) => (
-                  <li key={item.id ?? item.menuItemId} className="text-muted small">
-                    {item.name} × {item.qty ?? item.quantity ?? 0} = ₹{item.price * (item.qty ?? item.quantity ?? 0)}
-                  </li>
-                ))}
-              </ul>
-              <div className="d-flex justify-content-between align-items-center">
-                <strong>Total: ₹{order.totalDisplay}</strong>
-                <span className="badge bg-info text-dark">Status: {order.statusDisplay || "Placed"}</span>
-                <small className="text-muted">{order.dateDisplay}</small>
+        filtered.map((order) => {
+          let status = (order.orderStatus ?? order.status ?? "CREATED").toUpperCase();
+          if (status === "COMPLETED") status = "DELIVERED";
+          const items = Array.isArray(order.items) ? order.items : [];
+          return (
+            <div key={order.id} className={`card mb-3 shadow rounded-4 border-0`}>
+              <div className={`card-header d-flex justify-content-between align-items-center bg-${STATUS_COLOR[status] || "secondary"} bg-opacity-25`}>
+                <span className="fw-bold">🧾 Order #{order.orderNumber || order.id}</span>
+                <div className="d-flex align-items-center gap-2">
+                  <span className={`badge bg-${STATUS_COLOR[status] || "secondary"}`}>
+                    {STATUS_LABEL[status] || status}
+                  </span>
+                  <small className="text-muted">
+                    {order.orderDate ? new Date(order.orderDate).toLocaleString() : ""}
+                  </small>
+                </div>
+              </div>
+              <div className="card-body">
+                {order.restaurant?.name && (
+                  <div className="mb-2 text-primary fw-semibold">
+                    🍽️ {order.restaurant.name}
+                  </div>
+                )}
+                {items.length > 0 ? (
+                  <ul className="list-unstyled mb-2">
+                    {items.map((item, idx) => (
+                      <li key={item.id ?? idx} className="d-flex justify-content-between text-muted small border-bottom py-1">
+                        <span>
+                          {item.name ?? item.itemName}
+                          {(item.qty ?? item.quantity ?? 1) > 1 && (
+                            <span className="badge bg-secondary ms-2">
+                              ×{item.qty ?? item.quantity ?? 1}
+                            </span>
+                          )}
+                        </span>
+                        <span>₹{(item.price ?? 0) * (item.qty ?? item.quantity ?? 1)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div className="d-flex justify-content-between align-items-center mt-2">
+                  <strong className="text-success">Total: ₹{order.orderAmount ?? 0}</strong>
+                  <button
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={() => alert("Reorder feature coming soon!")}
+                  >
+                    Reorder
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))
+          );
+        })
       )}
     </div>
   );

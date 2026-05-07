@@ -39,6 +39,12 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
+		<!-- Jackson Hibernate module to handle Hibernate proxies and avoid StackOverflowError (Jakarta EE compatible) -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.datatype</groupId>
+			<artifactId>jackson-datatype-hibernate5-jakarta</artifactId>
+		</dependency>
+
 		<!-- Bean Validation provider for @Valid / @NotBlank -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
