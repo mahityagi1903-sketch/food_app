@@ -28,13 +28,22 @@ export default function Cart() {
 
   const placeOrder = async () => {
     if (cart.length === 0) return alert("Your cart is empty!");
+    
+    
+    const restaurantId = cart[0]?.restaurantId;
+    if (!restaurantId) {
+      alert("Restaurant ID missing! Please clear cart and add items again.");
+      return;
+    }
+    
     try {
       setIsSubmitting(true);
       const now = new Date();
       const customerId = Number(localStorage.getItem("customerId"));
+      console.log("Placing order with restaurantId:", restaurantId);
       await saveOrder({
         customer: { id: customerId },
-        restaurant: { id: cart[0]?.restaurantId ? Number(cart[0].restaurantId) : null },
+        restaurant: { id: Number(restaurantId) },
         items: cart.map((item) => ({
           id: item.id,
           menuItemId: item.id,

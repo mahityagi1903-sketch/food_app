@@ -42,7 +42,7 @@ export default function Login() {
         return;
       }
 
-      // Save JWT token and user info to localStorage
+    
       localStorage.setItem("token", token);
       localStorage.setItem("userId", String(userId));
       if (name) localStorage.setItem("userName", name);

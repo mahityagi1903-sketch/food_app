@@ -41,6 +41,11 @@ export default function MenuItems() {
   }, [id]);
 
   const addToCart = (item) => {
+    console.log("Menu page restaurant id:", id);
+    if (!id) {
+      alert("Restaurant ID missing! Cannot add to cart.");
+      return;
+    }
     const cart = getCart();
     const normalized = {
       id: item.id,
@@ -50,7 +55,7 @@ export default function MenuItems() {
       isSpecial: item.isSpecial ?? false,
       restaurantId: id,
     };
-
+    console.log("Adding to cart with restaurantId:", id);
     const existing = cart.find((c) => c.id === normalized.id);
     if (existing) {
       existing.qty += 1;
